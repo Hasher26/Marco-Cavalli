@@ -14,7 +14,8 @@ Gebaut mit [Astro](https://astro.build) als statische Seite. Inhalte werden im e
 | `content/einstellungen.yml` | Öffnungszeiten, verkaufsoffene Sonntage, Filialen, Anfahrt, Social Media, Impressum |
 | `public/uploads/` | Hochgeladene Fotos |
 | `public/admin/config.yml` | Was im Admin-Bereich bearbeitet werden kann |
-| `netlify/functions/admin-login.mjs` | Passwort-Login für den Admin-Bereich |
+| `server/admin-login.mjs` | Passwort-Login für den Admin-Bereich (gemeinsamer Code) |
+| `functions/api/admin-login.js`, `netlify/functions/admin-login.mjs` | Anbindung des Logins an Cloudflare bzw. Netlify |
 | `src/` | Code der Seiten (Startseite mit Animation, Kategorieseiten, Merkliste, Impressum …) |
 
 ## Live gehen (einmalig)
@@ -32,6 +33,32 @@ Gebaut mit [Astro](https://astro.build) als statische Seite. Inhalte werden im e
    - **Passwort ändern:** In Netlify `ADMIN_PASSWORD` ändern → *Trigger deploy*.
    - **Schlüssel abgelaufen?** Neuen GitHub-Schlüssel erstellen (wie oben) und `GITHUB_TOKEN` ersetzen → *Trigger deploy*.
 5. **Vor dem Livegang:** Beispielprodukte (`content/produkte/beispiel-*.yml`) löschen bzw. durch echte ersetzen, Geschäftsanschrift + USt-ID im Admin unter „Öffnungszeiten & Kontakt → Impressum“ eintragen, Datenschutzerklärung ergänzen.
+
+## Hosting bei Cloudflare Pages (empfohlen, kostenlos)
+
+Netlify (kostenlos) erlaubt nur rund 20 Veröffentlichungen im Monat (300 Credits, 15 pro Veröffentlichung) – jede Speicherung im Admin ist eine. Cloudflare Pages erlaubt 500 Builds im Monat. Die Seite läuft auf beiden; der Login-Code ist für beide vorhanden.
+
+1. Auf [dash.cloudflare.com](https://dash.cloudflare.com) ein kostenloses Konto anlegen.
+2. *Workers & Pages → Erstellen → Pages → Mit Git verbinden* → GitHub verbinden → Repo **Marco-Cavalli** wählen.
+3. Build-Einstellungen: Framework *Astro*, Build-Befehl `npm run build`, Ausgabeordner `dist`.
+4. *Einstellungen → Variablen und Geheimnisse* (für **Production**), jeweils als *Secret*/verschlüsselt:
+   - `ADMIN_PASSWORD` = Admin-Passwort
+   - `GITHUB_TOKEN` = GitHub-Schlüssel (derselbe wie bei Netlify geht)
+   - `SITE_URL` = Adresse der Seite, z. B. `https://marco-cavalli.pages.dev`, später die eigene Domain
+5. Neu bereitstellen (*Deployments → Retry deployment*), dann `/admin` testen.
+6. Wenn alles läuft: bei Netlify das Projekt löschen oder das automatische Bauen stoppen, damit nicht doppelt gebaut wird.
+
+**Passwort ändern:** In Cloudflare `ADMIN_PASSWORD` ändern → neu bereitstellen.
+
+## Eigene Domain
+
+`.de`-Domains verkauft Cloudflare (Stand Dez. 2026) nicht selbst. Daher:
+
+1. Domain bei einem deutschen Anbieter kaufen (z. B. INWX, IONOS, Strato, Hetzner, United Domains).
+2. In Cloudflare *Domain hinzufügen* (kostenloser Plan) → Cloudflare nennt zwei Nameserver.
+3. Beim Domain-Anbieter diese beiden Nameserver eintragen (kann bis zu 24 Std. dauern).
+4. Im Pages-Projekt *Benutzerdefinierte Domains → Domain einrichten* → `marco-cavalli.de` und `www.marco-cavalli.de`.
+5. `SITE_URL` auf die Domain ändern, in `public/admin/config.yml` `site_url`/`display_url` anpassen, neu bereitstellen.
 
 ## Im Admin-Bereich (für die Pflege)
 
