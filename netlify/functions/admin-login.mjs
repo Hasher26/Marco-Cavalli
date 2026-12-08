@@ -4,7 +4,7 @@
 //
 // Benötigte Umgebungsvariablen in Netlify (Project configuration → Environment variables):
 //   ADMIN_PASSWORD – das Admin-Passwort (jederzeit änderbar, danach „Trigger deploy“)
-//   GITHUB_TOKEN   – Fine-grained Token mit Schreibrecht nur auf dieses Repo (Contents: Read and write)
+//   GITHUB_TOKEN   – Fine-grained Token mit Schreibrecht nur auf dieses Repo (Contents: Read and write); der Name GITHUB_KEY geht auch
 import { timingSafeEqual, createHash } from 'node:crypto';
 
 const page = (body) =>
@@ -46,7 +46,7 @@ const env = (key) => {
 
 export default async (req) => {
   const password = (env('ADMIN_PASSWORD') || '').trim();
-  const token = (env('GITHUB_TOKEN') || '').trim();
+  const token = (env('GITHUB_TOKEN') || env('GITHUB_KEY') || '').trim();
   const missing = [!password && 'ADMIN_PASSWORD', !token && 'GITHUB_TOKEN'].filter(Boolean);
   if (missing.length) {
     return page(`<div class="box"><h1>MARCO CAVALLI</h1><p class="err">Der Admin-Login ist noch nicht eingerichtet. In Netlify fehlt: ${missing.join(' und ')}.</p></div>`);
