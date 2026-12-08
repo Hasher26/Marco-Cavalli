@@ -1,9 +1,9 @@
-name: Dreiteiler Grau
-bild: ''
+name: Dreiteiler Hellgrau
+bild: /uploads/dreiteiler-hellgrau.jpg
 kategorie: anzuege
 unterkategorie: dreiteiler
 farbe: grau
 fuer: herren
-uebergroesse: true
+uebergroesse: false
 preis: ''
 sichtbar: true
