@@ -24,7 +24,7 @@ Gebaut mit [Astro](https://astro.build) als statische Seite. Inhalte werden im e
 3. **Admin-Login einrichten (einmalig, ca. 10 Min.):**
    1. **GitHub-Schlüssel erstellen:** github.com → Profilbild → *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*. Name: `Marco Cavalli Admin`, Ablaufdatum möglichst lang, *Repository access: Only select repositories → Marco-Cavalli*, *Permissions → Contents: Read and write*. Erstellen und den Schlüssel kopieren.
    2. **In Netlify eintragen:** *Project configuration → Environment variables → Add a variable*:
-      - `GITHUB_TOKEN` = der kopierte Schlüssel
+      - `GITHUB_TOKEN` = der kopierte Schlüssel (der Name `GITHUB_KEY` funktioniert auch)
       - `ADMIN_PASSWORD` = euer Admin-Passwort (lang und nicht erratbar)
    3. *Deploys → Trigger deploy* klicken, damit die Werte aktiv werden.
    4. Fertig: Unten auf der Webseite auf **„Admin“** klicken (oder `/admin` öffnen) → **„Mit Passwort anmelden“**.
