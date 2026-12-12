@@ -23,13 +23,21 @@ const cfg = {
   arten: Object.fromEntries(unterVon(k.slug).map((u) => [u.slug, u.name])),
   p:Object.fromEntries(items.map((p) => [p.slug, { title: p.name, farbe: farbe(p.farbe).name, hex: farbe(p.farbe).farbcode }])),
 };
-// Filter-Chips: [Gruppe, Wert, Beschriftung, Farbpunkt]
+const breadcrumb = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Startseite', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: k.name, item: new URL(`/${k.slug}/`, Astro.site).href },
+  ],
+};
+// Filter-Chips: [Gruppe, Wert, Beschriftung]
 const chipsFuer = [
   ...(fuer ? [['fuer', 'alle', 'Alle'], ['fuer', 'herren', 'Herren'], ['fuer', 'kinder', 'Kinder']] : []),
   ...(ug ? [['ug', '1', 'Übergrößen bis 80']] : []),
 ];
 ---
-<Base title={`${k.name} – Marco Cavalli Dreieich`} description={k.seo_beschreibung || k.intro} current={`/${k.slug}/`}>
+<Base title={`${k.name} – Marco Cavalli Dreieich`} description={k.seo_beschreibung || k.intro} current={`/${k.slug}/`} image={items.find((p) => p.bild)?.bild}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(breadcrumb)} />
   <main class="catpage">
     <p class="crumb"><a href="/">Startseite</a> / {k.name}</p>
     <h1>{k.name}</h1>

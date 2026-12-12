@@ -159,6 +159,8 @@ collections:
               - { label: Telefon, name: telefon, widget: string }
               - { label: Telefonnummer hat WhatsApp, name: whatsapp, widget: boolean, default: true, required: false }
               - { label: Foto (optional), name: foto, widget: image, required: false, hint: "Foto der Ladenfront – hilft Kunden beim Finden. Am besten quer fotografiert." }
+              - { label: Breitengrad (optional), name: lat, widget: number, value_type: float, required: false, hint: "Für Google. In Google Maps Rechtsklick auf den Laden – die erste der beiden angezeigten Zahlen." }
+              - { label: Längengrad (optional), name: lng, widget: number, value_type: float, required: false, hint: "Die zweite Zahl aus Google Maps." }
           - { label: "Anfahrt (Parken, Bus)", name: anfahrt, widget: string }
           - { label: E-Mail, name: email, widget: string }
           - { label: WhatsApp-Nummer für Händleranfragen, name: grosshandel_whatsapp, widget: string, required: false }
