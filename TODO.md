@@ -16,6 +16,9 @@ Was noch zu tun ist, damit die Seite komplett ist. Erledigtes abhaken (`[x]`).
 
 - [ ] Echte Fotos für Hemden, Accessoires und Schuhe – danach die Beispiel-Produkte (`content/produkte/beispiel-*.yml`) löschen bzw. ersetzen.
 - [ ] Preise und Übergrößen bei den Produkten im Admin pflegen.
+- [ ] Fotos für die Anzug-Arten ohne Produkte (Zweiteiler, Hochzeitsanzüge, Kurdische Anzüge, Sakkos & Westen, Anzughosen) – als Produkte anlegen oder als Kachelfoto bei der Unterkategorie.
+- [ ] Optional: Foto der Ladenfront je Filiale (Admin → Öffnungszeiten & Kontakt → Filialen → Foto).
+- [ ] Optional: Koordinaten je Filiale für Google (Admin → Filialen → Breiten-/Längengrad, aus Google Maps per Rechtsklick).
 
 ## Hosting & Domain
 
@@ -25,3 +28,4 @@ Was noch zu tun ist, damit die Seite komplett ist. Erledigtes abhaken (`[x]`).
 - [ ] E-Mail-Weiterleitung `info@marco-cavalli.de` → Hotmail.
 - [ ] Netlify abschalten.
 - [ ] Google-Unternehmensprofil anlegen.
+- [ ] Nach dem Domain-Umzug: Teilen-Vorschau testen (Link in WhatsApp an sich selbst schicken) und strukturierte Daten mit dem Google Rich Results Test prüfen.
