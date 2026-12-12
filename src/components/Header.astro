@@ -1,10 +1,10 @@
 ---
-import { kategorien } from '../lib/data.js';
+import { kategorien, hatKinder } from '../lib/data.js';
 import { PIN, HEART } from './Icons.js';
 const { current = '', floating = false } = Astro.props;
 const links = [
   ...kategorien.map((k) => ({ href: `/${k.slug}/`, label: k.name })),
-  { href: '/#kinder', label: 'Kinder' },
+  ...(hatKinder ? [{ href: '/#kinder', label: 'Kinder' }] : []),
   { href: '/#filialen', label: 'Filialen' },
 ];
 ---

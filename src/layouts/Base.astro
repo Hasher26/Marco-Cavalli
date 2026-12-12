@@ -10,8 +10,10 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { settings, waLink } from '../lib/data.js';
 import { PIN } from '../components/Icons.js';
-const { title, description = '', current = '', floatingHeader = false, noindex = false } = Astro.props;
+const { title, description = '', current = '', floatingHeader = false, noindex = false, image = '' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Vorschaubild beim Teilen (WhatsApp & Co.): eigenes Bild der Seite, sonst das allgemeine og.jpg (1200 × 630)
+const ogImage = new URL(image || '/og.jpg', Astro.site).href;
 const wa = settings.filialen.find((f) => f.whatsapp)?.telefon;
 ---
 <!DOCTYPE html>
@@ -28,6 +30,11 @@ const wa = settings.filialen.find((f) => f.whatsapp)?.telefon;
   {description && <meta property="og:description" content={description} />}
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="de_DE" />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:site_name" content="Marco Cavalli" />
+  <meta property="og:image" content={ogImage} />
+  {!image && <Fragment><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></Fragment>}
+  <meta name="twitter:card" content="summary_large_image" />
   <slot name="head" />
   <script is:inline>
     {
@@ -47,7 +54,7 @@ const wa = settings.filialen.find((f) => f.whatsapp)?.telefon;
 </head>
 <body>
   <Header current={current} floating={floatingHeader} />
-  <nav class:list={['quick', { show: !floatingHeader }]} id="quick" aria-label="Schnellzugriff">
+  <nav class="quick show" id="quick" aria-label="Schnellzugriff">
     <a href="/#filialen"><Fragment set:html={PIN} />Route &amp; Filialen</a>
     {wa && <a href={waLink(wa)}>WhatsApp</a>}
   </nav>

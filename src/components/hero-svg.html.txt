@@ -1,13 +1,14 @@
 <svg id="svg" viewBox="0 0 100 100" preserveAspectRatio="xMinYMin meet" role="group" aria-label="Das Marco-Cavalli-Logo wird zum Smoking und legt sich in Anzug, Hemd, Accessoires und Schuhe auseinander, dazu erscheint ein Mantel">
       <a class="part" href="__HREF_hemd__" data-k="hemd" data-win=".28,.50" aria-label="Hemden">
-        <path class="ln fl" pathLength="1" d="M178 74 L108 96 L76 404 L102 410 L114 180 L112 336 Q112 356 134 360 Q200 376 266 360 Q288 356 288 336 L286 180 L298 410 L324 404 L292 96 L222 74 Z"/>
-        <path class="ln fl" pathLength="1" d="M178 72 Q200 66 222 72 L236 86 L230 112 L200 92 L170 112 L164 86 Z"/>
-        <path class="ln dt" pathLength="1" d="M178 72 L200 92 L222 72 M200 92 V368"/>
-        <path class="ln dt" pathLength="1" d="M108 96 L114 180 M292 96 L286 180 M78 388 L104 393 M322 388 L296 393"/>
+        <!-- Hemd: Ärmel und Seiten liegen in der Figur genau unter dem Sakko, sichtbar bleibt nur das V vorne -->
+        <path class="ln fl" pathLength="1" d="M178 74 L108 96 Q90 104 88 150 L82 404 L104 409 L113 186 C122 240 122 300 124 346 C126 372 150 384 172 378 Q200 370 228 378 C250 384 274 372 276 346 C278 300 278 240 287 186 L296 409 L318 404 L312 150 Q310 104 292 96 L222 74 Z"/>
+        <path class="ln fl" pathLength="1" d="M178 72 Q200 66 222 72 L238 86 L231 116 L200 92 L169 116 L162 86 Z"/>
+        <path class="ln dt" pathLength="1" d="M178 72 L200 92 L222 72 M200 92 V373"/>
+        <path class="ln dt" pathLength="1" d="M108 96 Q112 140 113 186 M292 96 Q288 140 287 186 M83 384 L105 389 M317 384 L295 389"/>
         <g class="studs">
           <circle class="gold" cx="200" cy="122" r="2.3"/><circle class="gold" cx="200" cy="156" r="2.3"/><circle class="gold" cx="200" cy="190" r="2.3"/>
           <circle class="gold" cx="200" cy="224" r="2.3"/><circle class="gold" cx="200" cy="258" r="2.3"/><circle class="gold" cx="200" cy="292" r="2.3"/>
-          <circle class="gold" cx="200" cy="326" r="2.3"/><circle class="gold" cx="90" cy="400" r="1.8"/><circle class="gold" cx="310" cy="400" r="1.8"/>
+          <circle class="gold" cx="200" cy="326" r="2.3"/><circle class="gold" cx="94" cy="397" r="1.8"/><circle class="gold" cx="306" cy="397" r="1.8"/>
         </g>
       </a>
       <a class="part" href="__HREF_anzug__" data-k="anzug" data-win=".36,.56" aria-label="Anzüge">
@@ -16,10 +17,17 @@
         <path class="ln dt" pathLength="1" d="M161 480 L163 796 M239 480 L237 796"/>
       </a>
       <a class="part" href="__HREF_schuhe__" data-k="schuhe" data-win=".46,.62" aria-label="Schuhe">
-        <path class="ln fl" pathLength="1" d="M100 829 Q101 819 118 817 Q138 814 150 807 L166 802 Q176 806 190 806 Q194 816 192 830 L191 836 L168 836 L167 832 L162 834 L110 834 Q100 834 100 829 Z"/>
-        <path class="ln fl" pathLength="1" d="M 300 829 Q 299 819 282 817 Q 262 814 250 807 L 234 802 Q 224 806 210 806 Q 206 816 208 830 L 209 836 L 232 836 L 233 832 L 238 834 L 290 834 Q 300 834 300 829 Z"/>
-        <path class="ln dt" pathLength="1" d="M101 830 H192 M124 816 Q119 822 121 830 M166 803 Q160 818 176 830 M 299 830 H 208 M 276 816 Q 281 822 279 830 M 234 803 Q 240 818 224 830"/>
-        <path class="ln dt" pathLength="1" d="M144 811 L152 806 M150 808 L158 804 M156 806 L163 802 M 256 811 L 248 806 M 250 808 L 242 804 M 244 806 L 237 802"/>
+        <!-- Schuhe: in der Figur links/rechts unter der Hose; am Ende dreht sich der rechte und stellt sich als Paar hinter den linken -->
+        <g id="shoeR">
+          <path class="ln fl" pathLength="1" d="M301 830 Q302 821 288 818 Q266 815 250 808 L237 803 Q226 811 214 808 L210 807 Q206 814 207 827 L208 836 L228 836 L230 832 L294 834 Q301 834 301 830 Z"/>
+          <path class="ln dt" pathLength="1" d="M300 830 H208 M279 816 Q285 823 282 830 M250 808 Q242 819 228 821 Q218 821 209 816"/>
+          <path class="ln dt" pathLength="1" d="M248 811 L243 806 M244 813 L239 808"/>
+        </g>
+        <g id="shoeL">
+          <path class="ln fl" pathLength="1" d="M99 830 Q98 821 112 818 Q134 815 150 808 L163 803 Q174 811 186 808 L190 807 Q194 814 193 827 L192 836 L172 836 L170 832 L106 834 Q99 834 99 830 Z"/>
+          <path class="ln dt" pathLength="1" d="M100 830 H192 M121 816 Q115 823 118 830 M150 808 Q158 819 172 821 Q182 821 191 816"/>
+          <path class="ln dt" pathLength="1" d="M152 811 L157 806 M156 813 L161 808"/>
+        </g>
       </a>
       <a class="part" href="__HREF_anzug__" data-k="anzug" data-win=".18,.45" aria-label="Anzüge">
         <path class="ln fl" pathLength="1" d="M96 100 Q80 118 80 160 L74 400 L104 404 L112 190 Z"/>

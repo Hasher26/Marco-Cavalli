@@ -14,11 +14,15 @@ filialen:
   ort: 63303 Dreieich
   telefon: +49 178 8894615
   whatsapp: true
+  google_profil: https://www.google.com/maps/place/?q=place_id:ChIJiUjrNC4NvUcRyA0es3i5qvc
+  google_bewertung: https://search.google.com/local/writereview?placeid=ChIJiUjrNC4NvUcRyA0es3i5qvc
 - name: Otto-Hahn-Straße
   strasse: Otto-Hahn-Straße 12
   ort: 63303 Dreieich
   telefon: +49 176 20562583
   whatsapp: true
+  google_profil: https://www.google.com/maps/place/?q=place_id:ChIJSRTBLdQNvUcR8Pe2_m2FPZU
+  google_bewertung: https://search.google.com/local/writereview?placeid=ChIJSRTBLdQNvUcR8Pe2_m2FPZU
 anfahrt: Parkplätze direkt vor Ort · Bus OF-64, Haltestelle „Sprendlingen Einsteinstraße“
   – wenige Gehminuten
 email: malikmoden@hotmail.de
@@ -33,5 +37,5 @@ social:
 - name: TikTok @malik_moden
   url: https://www.tiktok.com/@malik_moden
 impressum:
-  anschrift: '[Geschäftsanschrift]'
+  anschrift: Lise-Meitner-Straße 8, 63303 Dreieich
   ust_id: '[folgt]'

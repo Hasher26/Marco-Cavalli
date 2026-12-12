@@ -32,8 +32,18 @@
 
   // Welt-Ausschnitte und Umrisse der Teile im zusammengesetzten Zustand [x, y, b, h]
   const CAM1 = [40, 30, 320, 420], CAM2 = [40, 52, 320, 800];
-  const BOX = { mantel: [76, 84, 248, 568], anzug: [74, 84, 252, 716], hemd: [76, 66, 248, 344], fliege: [177.6, 73, 44.8, 29], schuhe: [100, 801, 200, 36] };
-  const MAXS = { mantel: 1, anzug: 1, hemd: 1, fliege: 3.4, schuhe: 1.5 };
+  const BOX = { mantel: [76, 84, 248, 568], anzug: [74, 84, 252, 716], hemd: [82, 66, 236, 343], fliege: [177.6, 73, 44.8, 29], schuhe: [98, 803, 204, 33] };
+  // Umriss im Endzustand, falls anders als zusammengesetzt (Schuhe stehen am Ende als Paar hintereinander)
+  const END = { schuhe: [138, 795, 124, 41] };
+  const MAXS = { mantel: 1, anzug: 1, hemd: 1.3, fliege: 2.4, schuhe: 1.7 };
+  // Kleidungsstücke im gleichen Maßstab zeigen, damit die Größen zueinander stimmen (Hemd etwas größer, sonst wirkt es verloren)
+  const GARMENT = { anzug: 1, mantel: 1, hemd: 1.25 };
+  const shoeL = document.getElementById('shoeL'), shoeR = document.getElementById('shoeR');
+  // Fliege: am Anfang gefülltes Logo, am Ende Linienzeichnung mit goldenem Knoten (wie die anderen Teile)
+  const knot = bowd.querySelector('rect');
+  Object.assign(bow.style, { stroke: '#C9A24B', strokeWidth: 'var(--sw,1.3)', strokeLinejoin: 'round', strokeOpacity: 0 });
+  Object.assign(knot.style, { fill: '#C9A24B', fillOpacity: 0 });
+  const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(mix(parseInt(a.substr(i, 2), 16), parseInt(b.substr(i, 2), 16), t)).toString(16).padStart(2, '0')).join('');
 
   const lines = parts.map((p) => {
     const win = p.dataset.win;
@@ -55,18 +65,52 @@
   const rel = (el, base) => { const a = el.getBoundingClientRect(); return { left: a.left - base.left, top: a.top - base.top, width: a.width, height: a.height }; };
 
   const still = root.classList.contains('still');
-  const paint = (p) => {
+  // Maße nur bei Größenänderung lesen, nicht in jedem Frame (kein Layout-Thrashing)
+  let L;
+  const measure = () => {
     const sb = svg.getBoundingClientRect();
     let R = rel(figbox, sb);
     if (!R.width || !R.height || still) R = { left: 0, top: 0, width: sb.width, height: Math.min(sb.height, 600) };
+    const slots = {};
+    for (const k in cols) slots[k] = rel(cols[k].slot, sb);
+    const wb = wrap.getBoundingClientRect();
+    // Ziele der Teile im Endzustand (Welt-Einheiten der Endkamera): so groß wie möglich, unten bündig in der Spalte
+    const M2 = fit(CAM2, R), tg = {};
+    for (const k in slots) {
+      const S = slots[k], E = END[k] || BOX[k];
+      if (!E) continue;
+      tg[k] = { ts: Math.min(MAXS[k], (S.width * .86) / (E[2] * M2.k), (S.height * .92) / (E[3] * M2.k)) };
+    }
+    const g = Math.min(...Object.keys(GARMENT).filter((k) => tg[k]).map((k) => tg[k].ts / GARMENT[k]));
+    for (const k in tg) {
+      if (GARMENT[k]) tg[k].ts = Math.min(tg[k].ts, g * GARMENT[k]);
+      const S = slots[k], B = BOX[k], E = END[k] || B, ts = tg[k].ts;
+      const cx = B[0] + B[2] / 2, cy = B[1] + B[3] / 2;
+      tg[k].tx = M2.x0 + (S.left + S.width / 2) / M2.k - (E[0] + E[2] / 2 - cx) * ts;
+      tg[k].ty = M2.y0 + (S.top + S.height * .97) / M2.k - (E[1] + E[3] - cy) * ts;
+    }
+    L = { sb, R, M2, tg, slots, top: wb.top + scrollY, len: Math.max(1, wb.height - innerHeight) };
+  };
+
+  const paint = (p) => {
+    const { sb, R } = L;
     const z = seg(p, .08, .40), m = seg(p, .12, .40), e = seg(p, .66, .88);
-    const cam = mixArr(CAM1, CAM2, z), M = fit(cam, R), M2 = fit(CAM2, R);
+    const cam = mixArr(CAM1, CAM2, z), M = fit(cam, R);
     svg.setAttribute('viewBox', [M.x0, M.y0, sb.width / M.k, sb.height / M.k].map((n) => n.toFixed(2)).join(' '));
 
     lapL.setAttribute('d', path(mixPts(LOGO_L, SUIT_L, m)));
     lapR.setAttribute('d', path(mixPts(LOGO_R, SUIT_R, m)));
     bow.setAttribute('d', path(mixPts(BOW, BOW_S, m)));
     bowd.style.opacity = seg(p, .36, .46);
+    bow.style.fillOpacity = 1 - .9 * e;
+    bow.style.strokeOpacity = e;
+    bowd.setAttribute('stroke', mixHex('#0E0E0E', '#C9A24B', e));
+    knot.style.fillOpacity = e;
+    // Schuhe: der rechte dreht sich um und stellt sich hinter den linken
+    if (shoeL) {
+      shoeL.setAttribute('transform', `translate(${40 * e} 0)`);
+      shoeR.setAttribute('transform', `translate(${254 - 40 * e} ${-8 * e}) scale(${(1 - 2 * e).toFixed(4)} 1) translate(-254 0)`);
+    }
     dots.forEach((d, i) => {
       const f = seg(p, .04 + i * .03, .22 + i * .03), [fx, fy, rot] = FLY[i];
       d.setAttribute('transform', `translate(${fx * f} ${fy * f}) rotate(${rot * f} 200 ${d.getAttribute('cy')})`);
@@ -75,10 +119,7 @@
 
     parts.forEach((part, i) => {
       const key = part.dataset.k, B = BOX[key], cx = B[0] + B[2] / 2, cy = B[1] + B[3] / 2;
-      const S = rel(cols[key].slot, sb);
-      // Ziel: Mitte der Spalte, so groß wie möglich (in Welt-Einheiten der Endkamera)
-      const ts = Math.min(MAXS[key], (S.width * .86) / (B[2] * M2.k), (S.height * .9) / (B[3] * M2.k));
-      const tx = M2.x0 + (S.left + S.width / 2) / M2.k, ty = M2.y0 + (S.top + S.height / 2) / M2.k;
+      const { ts, tx, ty } = L.tg[key];
       const ee = part.dataset.fixed ? 1 : e, sc = mix(1, ts, ee);
       part.setAttribute('transform', `translate(${mix(cx, tx, ee)} ${mix(cy, ty, ee)}) scale(${sc}) translate(${-cx} ${-cy})`);
       part.style.setProperty('--sw', (1.3 / (M.k * sc)).toFixed(3));
@@ -103,17 +144,23 @@
     root.classList.toggle('armed', p > .88);
   };
 
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    if (still) return paint(1);
-    const b = wrap.getBoundingClientRect();
-    paint(clamp(-b.top / (b.height - innerHeight)));
+  // Fortschritt folgt dem Scrollen weich nach: Mausrad-Rasten werden zu einer fließenden Bewegung
+  const TAU = 110; // ms – größer = weicher, kleiner = direkter
+  const target = () => (still ? 1 : clamp((scrollY - L.top) / L.len));
+  let cur = 0, shown = -1, last = 0, raf = 0, dirty = false;
+  const frame = (now) => {
+    raf = 0;
+    const tgt = target();
+    const dt = last ? Math.min(64, now - last) : 16;
+    cur = Math.abs(tgt - cur) < 0.0005 ? tgt : cur + (tgt - cur) * (1 - Math.exp(-dt / TAU));
+    if (dirty || cur !== shown) { paint(cur); shown = cur; dirty = false; } // unterhalb der Animation: keine Arbeit
+    if (cur !== tgt) { last = now; raf = requestAnimationFrame(frame); } else last = 0;
   };
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  if (document.fonts) document.fonts.ready.then(onScroll);
-  update();
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const remeasure = () => { measure(); dirty = true; kick(); };
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', remeasure);
+  if (document.fonts) document.fonts.ready.then(remeasure);
+  measure();
+  cur = target(); paint(cur); shown = cur;
 }
-

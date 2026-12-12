@@ -75,6 +75,7 @@ Netlify (kostenlos) erlaubt nur rund 20 Veröffentlichungen im Monat (300 Credit
 npm install
 npm run dev      # lokale Vorschau auf http://localhost:4321
 npm run build    # fertige Seite in dist/
+npm run og       # Vorschaubild public/og.jpg + public/logo.png neu erzeugen (braucht Chrome oder Edge)
 ```
 
 Schriften werden lokal ausgeliefert (`@fontsource`), nicht von Google-Servern (DSGVO). Das Admin-Programm (`@sveltia/cms`) wird beim Bauen aus `node_modules` nach `public/admin/` kopiert (`scripts/copy-cms.mjs`).
