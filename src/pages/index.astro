@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { settings, kategorien, unterkategorien, produkte, hatKinder, telLink, waLink, routeLink } from '../lib/data.js';
+import { settings, kategorien, unterkategorien, produkte, hatKinder, telLink, telAnzeige, waLink, routeLink } from '../lib/data.js';
 import { PIN } from '../components/Icons.js';
 import Foto from '../components/Foto.astro';
 import heroSvgRaw from '../components/hero-svg.html.txt?raw';
@@ -72,7 +72,7 @@ const hours = { von: o.von, bis: o.bis, sVon: s.sonntag?.von || '13:00', sBis: s
         <p class="lead-m">{s.preis_hinweis} · Übergrößen bis 80</p>
         <div class="row">
           <a class="btn fill" href="#filialen"><Fragment set:html={PIN} />Route planen</a>
-          <a class="btn ghost" href="#filialen">Anrufen</a>
+          <a class="btn ghost" href={telLink(s.filialen[0].telefon)}>Anrufen</a>
         </div>
         <nav aria-label="Kollektion">{kategorien.map((k) => <a href={`/${k.slug}/`}>{k.name}</a>)}{hatKinder && <a href="#kinder">Kinder</a>}</nav>
       </div>
@@ -114,7 +114,7 @@ const hours = { von: o.von, bis: o.bis, sVon: s.sonntag?.von || '13:00', sBis: s
               <a class="btn ghost" href={telLink(f.telefon)}>Anrufen</a>
               {f.whatsapp && <a class="btn ghost" href={waLink(f.telefon)}>WhatsApp</a>}
             </div>
-            <p class="num">Telefon{f.whatsapp ? ' & WhatsApp' : ''}: <a href={telLink(f.telefon)}>{f.telefon}</a></p>
+            <p class="num">Telefon{f.whatsapp ? ' & WhatsApp' : ''}: <a href={telLink(f.telefon)}>{telAnzeige(f.telefon)}</a></p>
             <p class="way">{s.anfahrt}</p>
           </article>
         ))}

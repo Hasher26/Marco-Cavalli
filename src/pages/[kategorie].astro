@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { settings, kategorien, produkteVon, unterVon, farbe, telLink, waLink, routeLink } from '../lib/data.js';
+import { settings, kategorien, produkteVon, unterVon, farbe, telLink, telAnzeige, waLink, routeLink } from '../lib/data.js';
 import { PIN, HEART } from '../components/Icons.js';
 import Foto from '../components/Foto.astro';
 
@@ -82,7 +82,7 @@ const chipsFuer = [
     <section class="visit" aria-label="Filialen">
       <div><h2>Im Laden anprobieren</h2><p>Kommen Sie ohne Termin vorbei. {o.tage} {o.von.replace(/^0/, '')} – {o.bis} Uhr, Parkplätze direkt vor Ort.</p></div>
       {s.filialen.map((f) => (
-        <div><h3>{f.strasse}</h3><p>{f.ort} · <a href={telLink(f.telefon)}>{f.telefon}</a></p><a class="btn fill" href={routeLink(f)}><Fragment set:html={PIN} />Route planen</a></div>
+        <div><h3>{f.strasse}</h3><p>{f.ort} · <a href={telLink(f.telefon)}>{telAnzeige(f.telefon)}</a></p><a class="btn fill" href={routeLink(f)}><Fragment set:html={PIN} />Route planen</a></div>
       ))}
     </section>
     <p class="proto">Tipp: Merken Sie sich Ihre Favoriten und zeigen Sie die <a href="/merkliste/">Merkliste</a> einfach im Laden vor.</p>

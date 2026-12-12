@@ -43,5 +43,10 @@ export const istPlatzhalter = (v) => { const t = String(v ?? '').trim(); return 
 
 // Telefonnummer für tel:- und wa.me-Links
 export const telLink = (t) => 'tel:' + String(t).replace(/[^\d+]/g, '');
+// Telefonnummer zum Anzeigen im deutschen Format: „+49 178 8894615“ → „0178 8894615“
+export const telAnzeige = (t) => {
+  const s = String(t ?? '').trim();
+  return /^(\+|00)49/.test(s) ? '0' + s.replace(/^(\+|00)49\s*(\(0\)\s*)?/, '') : s;
+};
 export const waLink = (t) => 'https://wa.me/' + String(t).replace(/\D/g, '');
 export const routeLink = (f) => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(`${f.strasse}, ${f.ort}`);

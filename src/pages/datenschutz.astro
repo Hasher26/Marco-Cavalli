@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { settings, telLink, istPlatzhalter } from '../lib/data.js';
+import { settings, telLink, telAnzeige, istPlatzhalter } from '../lib/data.js';
 const s = settings;
 const anschrift = s.impressum?.anschrift;
 const tel = s.filialen[0]?.telefon;
@@ -22,7 +22,7 @@ if (istPlatzhalter(anschrift)) console.warn('[Datenschutz] Geschäftsanschrift f
     <p>Wir freuen uns über Ihren Besuch. Diese Webseite ist bewusst sparsam gebaut: Sie setzt keine Cookies, verwendet keine Analyse- oder Tracking-Dienste und enthält keine Formulare. Im Folgenden erklären wir, welche Daten trotzdem anfallen und welche Rechte Sie haben.</p>
 
     <h2>1. Verantwortlicher</h2>
-    <p>Malik Moden GmbH{!istPlatzhalter(anschrift) && <Fragment><br />{anschrift}</Fragment>}<br />Geschäftsführer: Saleem Malik<br />Telefon: <a href={telLink(tel)}>{tel}</a><br />E-Mail: <a href={`mailto:${s.email}`}>{s.email}</a></p>
+    <p>Malik Moden GmbH{!istPlatzhalter(anschrift) && <Fragment><br />{anschrift}</Fragment>}<br />Geschäftsführer: Saleem Malik<br />Telefon: <a href={telLink(tel)}>{telAnzeige(tel)}</a><br />E-Mail: <a href={`mailto:${s.email}`}>{s.email}</a></p>
 
     <h2>2. Hosting und Server-Logfiles</h2>
     {HOSTER ? (
