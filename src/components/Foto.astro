@@ -1,13 +1,13 @@
 ---
 // Produkt-/Kachelfoto – ohne Foto ein ruhiger Platzhalter (dunkle Fläche, feiner Goldrahmen, Monogramm „MC“).
-// Seitenverhältnis kommt aus dem CSS (.ph), Fotos sind meist 800 × 1200 (hochkant).
-const { src = '', alt = '', tag = '', eager = false } = Astro.props;
+// Seitenverhältnis kommt aus dem CSS (.ph), Produktfotos sind meist 800 × 1200 (hochkant).
+const { src = '', alt = '', tag = '', eager = false, width = 800, height = 1200, class: cls = '' } = Astro.props;
 ---
 {src ? (
-  <div class="ph foto">
-    <img src={src} alt={alt} width="800" height="1200" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  <div class:list={['ph foto', cls]}>
+    <img src={src} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" />
     {tag && <span class="tag">{tag}</span>}
   </div>
 ) : (
-  <div class="ph leer">{tag && <span class="tag">{tag}</span>}</div>
+  <div class:list={['ph leer', cls]}>{tag && <span class="tag">{tag}</span>}</div>
 )}

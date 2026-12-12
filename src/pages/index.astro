@@ -24,6 +24,8 @@ const anzugKat = spalten.find((k) => k.zeichnung === 'anzug') || kategorien[0];
 const kacheln = unterkategorien
   .filter((u) => u.startseite && kategorien.some((k) => k.slug === u.kategorie))
   .map((u) => ({ ...u, foto: u.bild || produkte.find((p) => p.unterkategorie === u.slug && p.bild)?.bild || '' }));
+// Filialfotos: sobald eine Filiale ein Foto hat, bekommen alle Karten oben eine Bildfläche (gleiche Höhe)
+const mitFilialfoto = s.filialen.some((f) => f.foto);
 // Kinder: Kategorien mit Kinder-Produkten
 const kinderKats = kategorien.filter((k) => produkte.some((p) => p.kategorie === k.slug && p.fuer === 'kinder'));
 
@@ -45,6 +47,7 @@ const ld = {
     { '@type': 'Organization', '@id': '#org', name: 'Malik Moden GmbH', brand: { '@type': 'Brand', name: 'Marco Cavalli' }, email: s.email },
     ...s.filialen.map((f) => ({
       '@type': 'ClothingStore', name: `Marco Cavalli – ${f.name}`, parentOrganization: { '@id': '#org' }, telephone: f.telefon, priceRange: 'ab 120 €',
+      ...(f.foto ? { image: new URL(f.foto, Astro.site).href } : {}),
       address: { '@type': 'PostalAddress', streetAddress: f.strasse, postalCode: f.ort.split(' ')[0], addressLocality: f.ort.split(' ').slice(1).join(' '), addressCountry: 'DE' },
       openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'].map((d) => dayMap[d]), opens: o.von, closes: o.bis }],
     })),
@@ -106,6 +109,7 @@ const hours = { von: o.von, bis: o.bis, sVon: s.sonntag?.von || '13:00', sBis: s
       <div class="stores">
         {s.filialen.map((f) => (
           <article class="store">
+            {mitFilialfoto && <Foto class="sfoto" src={f.foto} alt={`Ladenfront Marco Cavalli, ${f.strasse}`} width={1200} height={800} />}
             <div><h3>{f.strasse}</h3><p class="addr">{f.ort.replace('Dreieich', 'Dreieich-Sprendlingen')}</p></div>
             <span class="status" data-status>Geöffnet {o.tage} {zeit(o.von)} – {o.bis} Uhr</span>
             <dl class="hours"><dt>{o.tage}</dt><dd>{zeit(o.von)} – {o.bis} Uhr</dd><dt>Sonntag</dt><dd>geschlossen*</dd></dl>

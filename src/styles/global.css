@@ -86,7 +86,9 @@ svg .part{pointer-events:none}
 .band .head p{margin:0;color:var(--muted);max-width:46ch}
 .eyebrow{margin:0 0 10px;color:var(--gold);font-size:15px}
 .stores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
-.store{border:1px solid var(--line);background:#121211;padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:18px}
+.store{--sp:clamp(22px,3vw,36px);border:1px solid var(--line);background:#121211;padding:var(--sp);display:flex;flex-direction:column;gap:18px}
+.store .sfoto{aspect-ratio:3/2;margin:calc(var(--sp) * -1) calc(var(--sp) * -1) 0;border:0;border-bottom:1px solid var(--line)}
+.store .sfoto img{object-position:center}
 .store h3{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:32px;line-height:1.1}
 .store .addr{margin:4px 0 0;color:var(--muted)}
 .status{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}

@@ -158,6 +158,7 @@ collections:
               - { label: PLZ und Ort, name: ort, widget: string }
               - { label: Telefon, name: telefon, widget: string }
               - { label: Telefonnummer hat WhatsApp, name: whatsapp, widget: boolean, default: true, required: false }
+              - { label: Foto (optional), name: foto, widget: image, required: false, hint: "Foto der Ladenfront – hilft Kunden beim Finden. Am besten quer fotografiert." }
           - { label: "Anfahrt (Parken, Bus)", name: anfahrt, widget: string }
           - { label: E-Mail, name: email, widget: string }
           - { label: WhatsApp-Nummer für Händleranfragen, name: grosshandel_whatsapp, widget: string, required: false }
