@@ -32,6 +32,12 @@ export const produkte = load(import.meta.glob('/content/produkte/*.yml', { query
   .map((p) => ({ ...p, kategorie: ref(p.kategorie), unterkategorie: ref(p.unterkategorie), farbe: ref(p.farbe), fuer: p.fuer || 'herren' }))
   .sort((a, b) => String(a.slug).localeCompare(String(b.slug)));
 
+// Kundenbewertungen (Texte wörtlich von Google, im Admin gepflegt). Filiale = Name der Filiale aus den Einstellungen.
+export const bewertungen = load(import.meta.glob('/content/bewertungen/*.yml', { query: '?raw', import: 'default', eager: true }))
+  .filter((b) => b.sichtbar !== false && String(b.text || '').trim() && String(b.name || '').trim())
+  .map((b) => ({ ...b, sterne: Math.min(5, Math.max(1, Math.round(Number(b.sterne) || 5))), filiale: settings.filialen.find((f) => f.name === b.filiale || f.strasse === b.filiale) }))
+  .sort(bySort);
+
 // Gibt es (sichtbare) Kinder-Produkte? Sonst werden die Kinder-Links ausgeblendet.
 export const hatKinder = produkte.some((p) => p.fuer === 'kinder');
 

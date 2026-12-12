@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import { settings, kategorien, unterkategorien, produkte, hatKinder, telLink, telAnzeige, waLink, routeLink } from '../lib/data.js';
-import { PIN } from '../components/Icons.js';
+import { settings, kategorien, unterkategorien, produkte, bewertungen, hatKinder, telLink, telAnzeige, waLink, routeLink } from '../lib/data.js';
+import { PIN, STAR, STAR_OFF } from '../components/Icons.js';
 import Foto from '../components/Foto.astro';
 import heroSvgRaw from '../components/hero-svg.html.txt?raw';
 import heroJs from '../components/hero.js.txt?raw';
@@ -24,6 +24,8 @@ const anzugKat = spalten.find((k) => k.zeichnung === 'anzug') || kategorien[0];
 const kacheln = unterkategorien
   .filter((u) => u.startseite && kategorien.some((k) => k.slug === u.kategorie))
   .map((u) => ({ ...u, foto: u.bild || produkte.find((p) => p.unterkategorie === u.slug && p.bild)?.bild || '' }));
+// Bewertungen: Filialen mit Google-Links (Profil und/oder „Bewertung schreiben“) – Zahlen kommen nie aus dem Code
+const googleFilialen = s.filialen.filter((f) => f.google_profil || f.google_bewertung);
 // Filialfotos: sobald eine Filiale ein Foto hat, bekommen alle Karten oben eine Bildfläche (gleiche Höhe)
 const mitFilialfoto = s.filialen.some((f) => f.foto);
 // Kinder: Kategorien mit Kinder-Produkten
@@ -168,6 +170,48 @@ const hours = { von: o.von, bis: o.bis, sVon: s.sonntag?.von || '13:00', sBis: s
       </div>
     </section>
 
+    {(bewertungen.length > 0 || googleFilialen.length > 0) && (
+      <section class="band" id="bewertungen">
+        <div class="head">
+          <div><p class="eyebrow">Bewertungen auf Google</p><h2>Das sagen unsere Kunden</h2></div>
+          <p>Echte Stimmen aus unseren Filialen in Dreieich-Sprendlingen – alle Bewertungen finden Sie direkt bei Google.</p>
+        </div>
+        {bewertungen.length > 0 && (
+          <div class="stimmen" data-slider style={`--per:${Math.max(2, Math.min(3, bewertungen.length))}`}>
+            <div class="st-track" role="region" aria-label="Kundenbewertungen" tabindex="0">
+              {bewertungen.map((b) => (
+                <figure class="st-card">
+                  <div class="st-stars" role="img" aria-label={`${b.sterne} von 5 Sternen`}>
+                    {[1, 2, 3, 4, 5].map((i) => <Fragment set:html={i <= b.sterne ? STAR : STAR_OFF} />)}
+                  </div>
+                  <blockquote><p>{b.text}</p></blockquote>
+                  <figcaption><b>{b.name}</b>{b.filiale && <span>Filiale {b.filiale.strasse}</span>}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <div class="st-nav" hidden>
+              <button class="st-btn" type="button" data-dir="-1" aria-label="Vorherige Bewertung">←</button>
+              <div class="st-dots">{bewertungen.map((b, i) => <button type="button" aria-label={`Bewertung ${i + 1} von ${bewertungen.length}`}></button>)}</div>
+              <button class="st-btn" type="button" data-dir="1" aria-label="Nächste Bewertung">→</button>
+            </div>
+          </div>
+        )}
+        {googleFilialen.length > 0 && (
+          <div class="st-google">
+            {googleFilialen.map((f) => (
+              <div>
+                <h3>{f.strasse}</h3>
+                <div class="acts">
+                  {f.google_bewertung && <a class="btn ghost" href={f.google_bewertung} rel="noopener">Bewertung schreiben</a>}
+                  {f.google_profil && <a class="more" href={f.google_profil} rel="noopener">Alle Bewertungen auf Google →</a>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    )}
+
     <section class="band" id="fragen">
       <div class="head"><div><p class="eyebrow">Gut zu wissen</p><h2>Häufige Fragen</h2></div></div>
       <div class="faq">
@@ -202,6 +246,32 @@ const hours = { von: o.von, bis: o.bis, sVon: s.sonntag?.von || '13:00', sBis: s
       else if (workday && min < von) text = `Geschlossen · öffnet heute um ${hhmm(von)} Uhr`;
       else text = `Geschlossen · öffnet ${day === 6 || day === 0 ? 'Montag' : 'morgen'} um ${hhmm(m(hours.von))} Uhr`;
       document.querySelectorAll('[data-status]').forEach((el) => { el.textContent = text; el.classList.add(isOpen ? 'open' : 'closed'); });
+    }
+    {
+      // Bewertungs-Slider: Pfeile/Punkte nur, wenn nicht alle Karten auf einmal passen
+      for (const sl of document.querySelectorAll('[data-slider]')) {
+        const tr = sl.querySelector('.st-track'), cards = [...tr.children], nav = sl.querySelector('.st-nav');
+        const dots = [...sl.querySelectorAll('.st-dots button')], [prev, next] = sl.querySelectorAll('.st-btn');
+        const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : tr.clientWidth) || 1;
+        const idx = () => Math.round(tr.scrollLeft / step());
+        const go = (i) => tr.scrollTo({ left: Math.max(0, i) * step() });
+        let raf = 0;
+        const sync = () => {
+          raf = 0;
+          const max = tr.scrollWidth - tr.clientWidth;
+          nav.hidden = max < 3;
+          if (nav.hidden) return;
+          const last = Math.round(max / step()), i = Math.min(idx(), last);
+          dots.forEach((d, j) => { d.hidden = j > last; d.setAttribute('aria-current', String(j === i)); });
+          prev.disabled = tr.scrollLeft < 3; next.disabled = tr.scrollLeft > max - 3;
+        };
+        tr.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+        addEventListener('resize', sync);
+        prev.addEventListener('click', () => go(idx() - 1));
+        next.addEventListener('click', () => go(idx() + 1));
+        dots.forEach((d, j) => d.addEventListener('click', () => go(j)));
+        sync();
+      }
     }
     {
       // Kopfzeile erst nach der Animation zeigen (die Schnellleiste auf dem Handy ist immer sichtbar)

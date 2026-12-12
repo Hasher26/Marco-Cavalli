@@ -120,6 +120,34 @@ collections:
       - { label: Name, name: name, widget: string }
       - { label: Farbcode, name: farbcode, widget: color, hint: Bestimmt den Farbpunkt im Filter. }
 
+  - name: bewertungen
+    label: Bewertungen
+    label_singular: Bewertung
+    description: Kundenstimmen auf der Startseite. Nur echte Google-Bewertungen wörtlich übernehmen – nichts umschreiben oder ausdenken. Am besten 3 bis 5 Stück.
+    folder: content/bewertungen
+    extension: yml
+    format: yaml
+    create: true
+    slug: "{{name}}"
+    summary: "{{name}} – {{filiale}}"
+    sortable_fields: [reihenfolge, name]
+    fields:
+      - { label: Text der Bewertung, name: text, widget: text, hint: "Wörtlich aus Google kopieren. Kürzen nur mit „…“ am Ende." }
+      - { label: Name, name: name, widget: string, hint: "Vorname + erster Buchstabe des Nachnamens, z. B. „Ahmet K.“" }
+      - label: Sterne
+        name: sterne
+        widget: select
+        default: 5
+        options:
+          - { label: "★★★★★  5 Sterne", value: 5 }
+          - { label: "★★★★☆  4 Sterne", value: 4 }
+          - { label: "★★★☆☆  3 Sterne", value: 3 }
+          - { label: "★★☆☆☆  2 Sterne", value: 2 }
+          - { label: "★☆☆☆☆  1 Stern", value: 1 }
+      - { label: Filiale, name: filiale, widget: relation, collection: einstellungen, file: einstellungen, value_field: "filialen.*.name", search_fields: ["filialen.*.name"], display_fields: ["filialen.*.strasse"], required: false }
+      - { label: Reihenfolge, name: reihenfolge, widget: number, value_type: int, default: 10, required: false }
+      - { label: Auf der Webseite anzeigen, name: sichtbar, widget: boolean, default: true, required: false }
+
   - name: einstellungen
     label: Öffnungszeiten & Kontakt
     files:
@@ -159,6 +187,8 @@ collections:
               - { label: Telefon, name: telefon, widget: string }
               - { label: Telefonnummer hat WhatsApp, name: whatsapp, widget: boolean, default: true, required: false }
               - { label: Foto (optional), name: foto, widget: image, required: false, hint: "Foto der Ladenfront – hilft Kunden beim Finden. Am besten quer fotografiert." }
+              - { label: Google-Profil (Link), name: google_profil, widget: string, required: false, hint: "Link zum Laden in Google Maps – dort stehen alle Bewertungen. In Google Maps den Laden öffnen → „Teilen“ → „Link kopieren“." }
+              - { label: Google „Bewertung schreiben“ (Link), name: google_bewertung, widget: string, required: false, hint: "Im Google-Unternehmensprofil unter „Mehr Rezensionen erhalten“ bzw. „Bewertungsformular teilen“ den Link kopieren (beginnt meist mit https://g.page/r/…)." }
               - { label: Breitengrad (optional), name: lat, widget: number, value_type: float, required: false, hint: "Für Google. In Google Maps Rechtsklick auf den Laden – die erste der beiden angezeigten Zahlen." }
               - { label: Längengrad (optional), name: lng, widget: number, value_type: float, required: false, hint: "Die zweite Zahl aus Google Maps." }
           - { label: "Anfahrt (Parken, Bus)", name: anfahrt, widget: string }
