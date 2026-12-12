@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { settings, kategorien, produkteVon, unterVon, farbe, telLink, routeLink } from '../lib/data.js';
 import { PIN, HEART } from '../components/Icons.js';
+import Foto from '../components/Foto.astro';
 
 export function getStaticPaths() {
   return kategorien.map((k) => ({ params: { kategorie: k.slug }, props: { k } }));
@@ -37,7 +38,7 @@ const cfg = {
         <div class="grid" id="grid">
           {items.map((p) => (
             <article class="card">
-              {p.bild ? <img class="ph" src={p.bild} alt={p.name} loading="lazy" style="object-fit:cover;width:100%;padding:0" /> : <div class="ph"><span>Foto folgt</span></div>}
+              <Foto src={p.bild} alt={p.name} tag={p.uebergroesse ? 'bis Gr. 80' : ''} />
               <h2>{p.name}</h2>
               <p><span class="sw" style={`background:${farbe(p.farbe).farbcode}`}></span>{farbe(p.farbe).name}</p>
               {p.preis && <p class="price">{p.preis}</p>}
@@ -85,8 +86,9 @@ const cfg = {
         const g = row('grid');
         g.innerHTML = list.length ? list.map((p) => {
           const f = FARB[p.farbe];
-          const img = p.bild ? `<img class="ph" src="${esc(p.bild)}" alt="${esc(p.name)}" loading="lazy" style="object-fit:cover;width:100%;padding:0">`
-            : `<div class="ph"><span>Foto folgt</span>${p.ug ? '<span class="tag">bis Gr. 80</span>' : ''}</div>`;
+          const tag = p.ug ? '<span class="tag">bis Gr. 80</span>' : '';
+          const img = p.bild ? `<div class="ph foto"><img src="${esc(p.bild)}" alt="${esc(p.name)}" width="800" height="1200" loading="lazy" decoding="async">${tag}</div>`
+            : `<div class="ph leer">${tag}</div>`;
           return `<article class="card">${img}<h2>${esc(p.name)}</h2><p><span class="sw" style="background:${esc(f[1])}"></span>${esc(f[0])}</p>${p.preis ? `<p class="price">${esc(p.preis)}</p>` : ''}
             <button class="fav" type="button" data-id="${esc(p.key)}" aria-pressed="${MC_FAV.has(p.key)}">${HEART}<span>${MC_FAV.has(p.key) ? 'Gemerkt' : 'Merken'}</span></button></article>`;
         }).join('') : `<p class="empty">Keine ${esc(C.plural)} für diese Auswahl. <button class="reset" type="button" data-reset>Filter zurücksetzen</button></p>`;

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { settings, kategorien, unterkategorien, produkte, hatKinder, telLink, waLink, routeLink } from '../lib/data.js';
 import { PIN } from '../components/Icons.js';
+import Foto from '../components/Foto.astro';
 import heroSvgRaw from '../components/hero-svg.html.txt?raw';
 import heroJs from '../components/hero.js.txt?raw';
 
@@ -19,7 +20,10 @@ for (const z of ['anzug', 'mantel', 'hemd', 'fliege', 'schuhe']) {
 const anzugKat = spalten.find((k) => k.zeichnung === 'anzug') || kategorien[0];
 
 // Startseiten-Kacheln: Unterkategorien mit Haken „Als Kachel auf der Startseite zeigen“
-const kacheln = unterkategorien.filter((u) => u.startseite && kategorien.some((k) => k.slug === u.kategorie));
+// Foto: eigenes Kachelfoto → sonst Foto des ersten Produkts dieser Art → sonst Platzhalter
+const kacheln = unterkategorien
+  .filter((u) => u.startseite && kategorien.some((k) => k.slug === u.kategorie))
+  .map((u) => ({ ...u, foto: u.bild || produkte.find((p) => p.unterkategorie === u.slug && p.bild)?.bild || '' }));
 // Kinder: Kategorien mit Kinder-Produkten
 const kinderKats = kategorien.filter((k) => produkte.some((p) => p.kategorie === k.slug && p.fuer === 'kinder'));
 
@@ -124,7 +128,7 @@ const hours = { von: o.von, bis: o.bis, sVon: s.sonntag?.von || '13:00', sBis: s
         <div class="occ cats">
           {kacheln.map((u) => (
             <a href={`/${u.kategorie}/#${u.slug}`}>
-              {u.bild ? <img class="ph" src={u.bild} alt={u.name} loading="lazy" style="object-fit:cover;width:100%;padding:0" /> : <div class="ph">Foto: {u.name}</div>}
+              <Foto src={u.foto} alt={u.name} />
               <h3>{u.name}</h3>{u.kurztext && <p>{u.kurztext}</p>}<span class="go">Ansehen →</span>
             </a>
           ))}
@@ -138,7 +142,7 @@ const hours = { von: o.von, bis: o.bis, sVon: s.sonntag?.von || '13:00', sBis: s
         <div class="head"><div><p class="eyebrow">Für Kinder</p><h2>Kinder &amp; Jungen</h2></div><p>Damit auch die Kleinen bei Hochzeit, Konfirmation und Familienfest gut aussehen.</p></div>
         <div class="occ kids">
           {kinderKats.map((k) => (
-            <a href={`/${k.slug}/#kinder`}><div class="ph">Foto: Kinder – {k.name}</div><h3>Kinder – {k.name}</h3><p>{k.name} für Jungen und Kinder.</p><span class="go">Ansehen →</span></a>
+            <a href={`/${k.slug}/#kinder`}><Foto src={produkte.find((p) => p.kategorie === k.slug && p.fuer === 'kinder' && p.bild)?.bild} alt={`Kinder – ${k.name}`} /><h3>Kinder – {k.name}</h3><p>{k.name} für Jungen und Kinder.</p><span class="go">Ansehen →</span></a>
           ))}
         </div>
       </section>
