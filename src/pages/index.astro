@@ -54,7 +54,7 @@ const ld = {
     },
     ...s.filialen.map((f) => ({
       '@type': 'ClothingStore', name: `Marco Cavalli – ${f.name}`, parentOrganization: { '@id': '#org' }, telephone: f.telefon, priceRange: 'ab 120 €',
-      url: abs('/'), image: abs(f.foto || '/og.jpg'), hasMap: routeLink(f),
+      url: abs('/'), image: abs(f.foto || '/og.jpg'), hasMap: f.google_profil || routeLink(f),
       // Koordinaten nur, wenn sie im Admin eingetragen sind – nichts schätzen
       ...(isFinite(num(f.lat)) && isFinite(num(f.lng)) ? { geo: { '@type': 'GeoCoordinates', latitude: num(f.lat), longitude: num(f.lng) } } : {}),
       address: { '@type': 'PostalAddress', streetAddress: f.strasse, postalCode: f.ort.split(' ')[0], addressLocality: f.ort.split(' ').slice(1).join(' '), addressCountry: 'DE' },
