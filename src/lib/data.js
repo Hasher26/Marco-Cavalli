@@ -35,6 +35,9 @@ export const produkte = load(import.meta.glob('/content/produkte/*.yml', { query
 export const produkteVon = (kat) => produkte.filter((p) => p.kategorie === kat);
 export const unterVon = (kat) => unterkategorien.filter((u) => u.kategorie === kat);
 
+// Noch nicht ausgefüllt? (leer oder Platzhalter in eckigen Klammern, z. B. „[folgt]“)
+export const istPlatzhalter = (v) => { const t = String(v ?? '').trim(); return !t || t.startsWith('['); };
+
 // Telefonnummer für tel:- und wa.me-Links
 export const telLink = (t) => 'tel:' + String(t).replace(/[^\d+]/g, '');
 export const waLink = (t) => 'https://wa.me/' + String(t).replace(/\D/g, '');

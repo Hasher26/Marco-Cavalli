@@ -1,20 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
-import { settings, telLink } from '../lib/data.js';
+import { settings, telLink, istPlatzhalter } from '../lib/data.js';
 const s = settings;
 const tel = s.filialen[0]?.telefon;
-const offen = String(s.impressum?.anschrift || '').startsWith('[') || String(s.impressum?.ust_id || '').startsWith('[');
+const anschrift = s.impressum?.anschrift;
+const ustId = s.impressum?.ust_id;
+// Fehlende Angaben nur beim Bauen melden, nicht öffentlich anzeigen
+const fehlt = [istPlatzhalter(anschrift) && 'Geschäftsanschrift', istPlatzhalter(ustId) && 'USt-ID'].filter(Boolean);
+if (fehlt.length) console.warn(`[Impressum] Noch offen: ${fehlt.join(', ')} – im Admin unter „Öffnungszeiten & Kontakt → Impressum“ eintragen.`);
 ---
 <Base title="Impressum – Marco Cavalli" noindex>
   <main class="textpage">
     <h1>Impressum</h1>
-    {offen && <p class="todo">Noch offen: Geschäftsanschrift und USt-ID – im Admin-Bereich unter „Öffnungszeiten &amp; Kontakt → Impressum“ eintragen. Vor dem Livegang prüfen lassen.</p>}
     <h2>Angaben gemäß § 5 DDG</h2>
-    <p>Malik Moden GmbH<br />{s.impressum?.anschrift}</p>
+    <p>Malik Moden GmbH{!istPlatzhalter(anschrift) && <Fragment><br />{anschrift}</Fragment>}</p>
     <h2>Vertreten durch</h2><p>Geschäftsführer: Saleem Malik</p>
     <h2>Kontakt</h2><p>Telefon: <a href={telLink(tel)}>{tel}</a><br />E-Mail: <a href={`mailto:${s.email}`}>{s.email}</a></p>
     <h2>Registereintrag</h2><p>Registergericht: Amtsgericht Offenbach am Main<br />Registernummer: HRB 42129</p>
-    <h2>Umsatzsteuer-ID</h2><p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {s.impressum?.ust_id}</p>
+    {!istPlatzhalter(ustId) && <Fragment><h2>Umsatzsteuer-ID</h2><p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {ustId}</p></Fragment>}
     <h2>Marke</h2><p>Marco Cavalli® ist eine eingetragene Marke der Malik Moden GmbH.</p>
   </main>
 </Base>

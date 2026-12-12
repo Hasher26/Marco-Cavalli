@@ -234,7 +234,6 @@ footer.foot{border-top:1px solid var(--line)}
 .textpage h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:clamp(38px,5vw,56px);line-height:1.05;margin:0 0 24px}
 .textpage h2{font-size:18px;margin:32px 0 6px;color:var(--gold)}
 .textpage p{margin:0 0 10px;color:var(--muted)}
-.todo{border:1px dashed #6A5D44;padding:14px 16px;color:var(--ink);font-size:14px;margin:0 0 28px}
 
 /* ---- Merkliste ---- */
 .textpage .lead{color:var(--muted);margin:0 0 24px}
