@@ -18,7 +18,9 @@ const ug = k.filter_uebergroesse && items.some((p) => p.uebergroesse);
 // Für die Merkliste: was beim Merken gespeichert wird
 const cfg = {
   slug: k.slug, single: k.einzahl, plural: k.name,
-  p: Object.fromEntries(items.map((p) => [p.slug, { title: p.name, farbe: farbe(p.farbe).name, hex: farbe(p.farbe).farbcode }])),
+  // alle Unterkategorien – auch ohne Produkte, für den Hinweis bei Direkt-Links wie /anzuege/#zweiteiler
+  arten: Object.fromEntries(unterVon(k.slug).map((u) => [u.slug, u.name])),
+  p:Object.fromEntries(items.map((p) => [p.slug, { title: p.name, farbe: farbe(p.farbe).name, hex: farbe(p.farbe).farbcode }])),
 };
 // Filter-Chips: [Gruppe, Wert, Beschriftung, Farbpunkt]
 const chipsFuer = [
@@ -52,6 +54,7 @@ const chipsFuer = [
           )}
         </div>
         <div class="meta"><span id="count" aria-live="polite">{items.length} {items.length === 1 ? k.einzahl : k.name}</span><button class="reset" id="reset" type="button" hidden>Filter zurücksetzen</button></div>
+        <p class="artnote" id="artnote" hidden><b data-name></b> führen wir im Laden – Fotos folgen bald. Kommen Sie gern vorbei. <a href="/#filialen">Route &amp; Filialen →</a></p>
         <div class="grid" id="grid">
           {items.map((p) => (
             <article class="card" data-key={p.slug} data-art={p.unterkategorie} data-farbe={p.farbe} data-fuer={p.fuer} data-ug={p.uebergroesse ? '1' : ''}>
@@ -128,12 +131,17 @@ const chipsFuer = [
 
         // Direkt-Links wie /anzuege/#kinder, #uebergroesse oder #dreiteiler
         const has = (g, v) => chips.some((b) => b.dataset.g === g && (v == null || b.dataset.v === v)) || cards.some((c) => c.dataset[g] === v);
+        const note = document.getElementById('artnote');
         const applyHash = () => {
           clear();
           const h = decodeURIComponent(location.hash.slice(1));
           if (h === 'kinder' && has('fuer', 'kinder')) st.fuer = 'kinder';
           else if (h === 'uebergroesse' && has('ug', '1')) st.ug = true;
           else if (h && has('art', h)) st.art.add(h);
+          // Art ohne Produkte (z. B. Zweiteiler): Hinweis zeigen, darunter alle Produkte
+          const leer = h && C.arten[h] && !st.art.has(h);
+          note.hidden = !leer;
+          if (leer) note.querySelector('[data-name]').textContent = C.arten[h];
           apply();
         };
         addEventListener('hashchange', applyHash);

@@ -211,6 +211,9 @@ footer.foot{border-top:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 20px}
 .card{display:flex;flex-direction:column;gap:6px}
 .card[hidden]{display:none}
+.artnote{margin:0 0 24px;padding:16px 20px;border:1px solid var(--line);border-left:2px solid var(--gold);background:#121211;color:var(--muted)}
+.artnote b{color:var(--ink);font-weight:600}
+.artnote a{white-space:nowrap}
 .ph{aspect-ratio:3/4;background:#171614;border:1px solid #2E2A22;display:flex;align-items:flex-end;justify-content:space-between;padding:12px;font-size:12px;color:#8F877A}
 .tag{border:1px solid #3A352B;padding:2px 8px;color:var(--muted)}
 /* Foto (Köpfe nicht abschneiden) bzw. ruhiger Platzhalter ohne Text: Goldrahmen + Monogramm */
