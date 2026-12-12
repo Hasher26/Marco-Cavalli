@@ -55,10 +55,20 @@
   const rel = (el, base) => { const a = el.getBoundingClientRect(); return { left: a.left - base.left, top: a.top - base.top, width: a.width, height: a.height }; };
 
   const still = root.classList.contains('still');
-  const paint = (p) => {
+  // Maße nur bei Größenänderung lesen, nicht in jedem Frame (kein Layout-Thrashing)
+  let L;
+  const measure = () => {
     const sb = svg.getBoundingClientRect();
     let R = rel(figbox, sb);
     if (!R.width || !R.height || still) R = { left: 0, top: 0, width: sb.width, height: Math.min(sb.height, 600) };
+    const slots = {};
+    for (const k in cols) slots[k] = rel(cols[k].slot, sb);
+    const wb = wrap.getBoundingClientRect();
+    L = { sb, R, slots, top: wb.top + scrollY, len: Math.max(1, wb.height - innerHeight) };
+  };
+
+  const paint = (p) => {
+    const { sb, R } = L;
     const z = seg(p, .08, .40), m = seg(p, .12, .40), e = seg(p, .66, .88);
     const cam = mixArr(CAM1, CAM2, z), M = fit(cam, R), M2 = fit(CAM2, R);
     svg.setAttribute('viewBox', [M.x0, M.y0, sb.width / M.k, sb.height / M.k].map((n) => n.toFixed(2)).join(' '));
@@ -75,7 +85,7 @@
 
     parts.forEach((part, i) => {
       const key = part.dataset.k, B = BOX[key], cx = B[0] + B[2] / 2, cy = B[1] + B[3] / 2;
-      const S = rel(cols[key].slot, sb);
+      const S = L.slots[key];
       // Ziel: Mitte der Spalte, so groß wie möglich (in Welt-Einheiten der Endkamera)
       const ts = Math.min(MAXS[key], (S.width * .86) / (B[2] * M2.k), (S.height * .9) / (B[3] * M2.k));
       const tx = M2.x0 + (S.left + S.width / 2) / M2.k, ty = M2.y0 + (S.top + S.height / 2) / M2.k;
@@ -103,17 +113,23 @@
     root.classList.toggle('armed', p > .88);
   };
 
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    if (still) return paint(1);
-    const b = wrap.getBoundingClientRect();
-    paint(clamp(-b.top / (b.height - innerHeight)));
+  // Fortschritt folgt dem Scrollen weich nach: Mausrad-Rasten werden zu einer fließenden Bewegung
+  const TAU = 110; // ms – größer = weicher, kleiner = direkter
+  const target = () => (still ? 1 : clamp((scrollY - L.top) / L.len));
+  let cur = 0, shown = -1, last = 0, raf = 0, dirty = false;
+  const frame = (now) => {
+    raf = 0;
+    const tgt = target();
+    const dt = last ? Math.min(64, now - last) : 16;
+    cur = Math.abs(tgt - cur) < 0.0005 ? tgt : cur + (tgt - cur) * (1 - Math.exp(-dt / TAU));
+    if (dirty || cur !== shown) { paint(cur); shown = cur; dirty = false; } // unterhalb der Animation: keine Arbeit
+    if (cur !== tgt) { last = now; raf = requestAnimationFrame(frame); } else last = 0;
   };
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  if (document.fonts) document.fonts.ready.then(onScroll);
-  update();
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const remeasure = () => { measure(); dirty = true; kick(); };
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', remeasure);
+  if (document.fonts) document.fonts.ready.then(remeasure);
+  measure();
+  cur = target(); paint(cur); shown = cur;
 }
-
