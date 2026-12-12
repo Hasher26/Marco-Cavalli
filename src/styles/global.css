@@ -211,6 +211,9 @@ footer.foot{border-top:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 20px}
 .card{display:flex;flex-direction:column;gap:6px}
 .card[hidden]{display:none}
+.empty.soon{margin-top:32px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.empty.soon p{margin:0;max-width:52ch}
+.empty.soon .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .artnote{margin:0 0 24px;padding:16px 20px;border:1px solid var(--line);border-left:2px solid var(--gold);background:#121211;color:var(--muted)}
 .artnote b{color:var(--ink);font-weight:600}
 .artnote a{white-space:nowrap}

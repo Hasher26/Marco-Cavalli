@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { settings, kategorien, produkteVon, unterVon, farbe, telLink, routeLink } from '../lib/data.js';
+import { settings, kategorien, produkteVon, unterVon, farbe, telLink, waLink, routeLink } from '../lib/data.js';
 import { PIN, HEART } from '../components/Icons.js';
 import Foto from '../components/Foto.astro';
 
@@ -11,6 +11,7 @@ const { k } = Astro.props;
 const s = settings;
 const o = s.oeffnungszeiten;
 const items = produkteVon(k.slug);
+const wa = s.filialen.find((f) => f.whatsapp)?.telefon;
 const arten = unterVon(k.slug).filter((u) => items.some((p) => p.unterkategorie === u.slug)).map((u) => [u.slug, u.name]);
 const farbSlugs = [...new Set(items.map((p) => p.farbe))];
 const fuer = k.filter_herren_kinder && items.some((p) => p.fuer === 'kinder');
@@ -69,7 +70,13 @@ const chipsFuer = [
         </div>
       </Fragment>
     ) : (
-      <p class="empty" style="margin-top:32px">Hier zeigen wir bald unsere {k.name}. Kommen Sie gern vorbei – im Laden finden Sie die ganze Auswahl.</p>
+      <div class="empty soon">
+        <p>Hier zeigen wir bald unsere {k.name}. Kommen Sie gern vorbei – im Laden finden Sie die ganze Auswahl.</p>
+        <div class="acts">
+          <a class="btn fill" href="/#filialen"><Fragment set:html={PIN} />Route planen</a>
+          {wa && <a class="btn ghost" href={waLink(wa)}>WhatsApp</a>}
+        </div>
+      </div>
     )}
 
     <section class="visit" aria-label="Filialen">
