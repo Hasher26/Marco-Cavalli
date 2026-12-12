@@ -13,13 +13,18 @@ const o = s.oeffnungszeiten;
 const items = produkteVon(k.slug);
 const arten = unterVon(k.slug).filter((u) => items.some((p) => p.unterkategorie === u.slug)).map((u) => [u.slug, u.name]);
 const farbSlugs = [...new Set(items.map((p) => p.farbe))];
-const farben = Object.fromEntries(farbSlugs.map((f) => [f, [farbe(f).name, farbe(f).farbcode]]));
 const fuer = k.filter_herren_kinder && items.some((p) => p.fuer === 'kinder');
 const ug = k.filter_uebergroesse && items.some((p) => p.uebergroesse);
+// Für die Merkliste: was beim Merken gespeichert wird
 const cfg = {
-  slug: k.slug, single: k.einzahl, plural: k.name, fuer, ug, arten, farben: farbSlugs,
-  p: items.map((p) => ({ key: p.slug, name: p.name, bild: p.bild || '', preis: p.preis || '', art: p.unterkategorie, farbe: p.farbe, fuer: p.fuer, ug: !!p.uebergroesse })),
+  slug: k.slug, single: k.einzahl, plural: k.name,
+  p: Object.fromEntries(items.map((p) => [p.slug, { title: p.name, farbe: farbe(p.farbe).name, hex: farbe(p.farbe).farbcode }])),
 };
+// Filter-Chips: [Gruppe, Wert, Beschriftung, Farbpunkt]
+const chipsFuer = [
+  ...(fuer ? [['fuer', 'alle', 'Alle'], ['fuer', 'herren', 'Herren'], ['fuer', 'kinder', 'Kinder']] : []),
+  ...(ug ? [['ug', '1', 'Übergrößen bis 80']] : []),
+];
 ---
 <Base title={`${k.name} – Marco Cavalli Dreieich`} description={k.seo_beschreibung || k.intro} current={`/${k.slug}/`}>
   <main class="catpage">
@@ -30,20 +35,34 @@ const cfg = {
     {items.length > 0 ? (
       <Fragment>
         <div class="filters" role="group" aria-label="Filter">
-          {(fuer || ug) && <div class="frow" id="f-fuer"><span class="lab">Für</span></div>}
-          {arten.length > 1 && <div class="frow" id="f-art"><span class="lab">Art</span></div>}
-          {farbSlugs.length > 1 && <div class="frow" id="f-farbe"><span class="lab">Farbe</span></div>}
+          {chipsFuer.length > 0 && (
+            <div class="frow"><span class="lab">Für</span>
+              {chipsFuer.map(([g, v, l]) => <button class:list={['chip', { ug: g === 'ug' && fuer }]} type="button" data-g={g} data-v={v} aria-pressed={String(g === 'fuer' && v === 'alle')}>{l}</button>)}
+            </div>
+          )}
+          {arten.length > 1 && (
+            <div class="frow"><span class="lab">Art</span>
+              {arten.map(([v, l]) => <button class="chip" type="button" data-g="art" data-v={v} aria-pressed="false">{l}</button>)}
+            </div>
+          )}
+          {farbSlugs.length > 1 && (
+            <div class="frow"><span class="lab">Farbe</span>
+              {farbSlugs.map((v) => <button class="chip" type="button" data-g="farbe" data-v={v} aria-pressed="false"><span class="sw" style={`background:${farbe(v).farbcode}`}></span>{farbe(v).name}</button>)}
+            </div>
+          )}
         </div>
         <div class="meta"><span id="count" aria-live="polite">{items.length} {items.length === 1 ? k.einzahl : k.name}</span><button class="reset" id="reset" type="button" hidden>Filter zurücksetzen</button></div>
         <div class="grid" id="grid">
           {items.map((p) => (
-            <article class="card">
+            <article class="card" data-key={p.slug} data-art={p.unterkategorie} data-farbe={p.farbe} data-fuer={p.fuer} data-ug={p.uebergroesse ? '1' : ''}>
               <Foto src={p.bild} alt={p.name} tag={p.uebergroesse ? 'bis Gr. 80' : ''} />
               <h2>{p.name}</h2>
               <p><span class="sw" style={`background:${farbe(p.farbe).farbcode}`}></span>{farbe(p.farbe).name}</p>
               {p.preis && <p class="price">{p.preis}</p>}
+              <button class="fav" type="button" aria-pressed="false"><Fragment set:html={HEART} /><span>Merken</span></button>
             </article>
           ))}
+          <p class="empty" id="none" hidden>Keine {k.name} für diese Auswahl. <button class="reset" type="button" data-reset>Filter zurücksetzen</button></p>
         </div>
       </Fragment>
     ) : (
@@ -59,58 +78,67 @@ const cfg = {
     <p class="proto">Tipp: Merken Sie sich Ihre Favoriten und zeigen Sie die <a href="/merkliste/">Merkliste</a> einfach im Laden vor.</p>
   </main>
 
-  <script is:inline define:vars={{ C: cfg, FARB: farben, HEART }}>
-    if (C.p.length) {
-      const st = { fuer: 'alle', ug: false, art: new Set(), farbe: new Set() };
-      const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      const row = (id) => document.getElementById(id);
-      const chip = (label, pressed, onClick, swatch, extra) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'chip' + (extra ? ' ' + extra : ''); b.setAttribute('aria-pressed', pressed);
-        b.innerHTML = (swatch ? `<span class="sw" style="background:${esc(swatch)}"></span>` : '') + esc(label);
-        b.addEventListener('click', onClick); return b;
-      };
-      const toggle = (set, k) => { set.has(k) ? set.delete(k) : set.add(k); render(); };
-      const drawFilters = () => {
-        document.querySelectorAll('.frow .chip').forEach((c) => c.remove());
-        if (C.fuer) [['alle', 'Alle'], ['herren', 'Herren'], ['kinder', 'Kinder']].forEach(([k, l]) => row('f-fuer').append(chip(l, st.fuer === k, () => { st.fuer = k; render(); })));
-        if (C.ug) row('f-fuer').append(chip('Übergrößen bis 80', st.ug, () => { st.ug = !st.ug; render(); }, null, C.fuer ? 'ug' : ''));
-        if (row('f-art')) C.arten.forEach(([k, l]) => row('f-art').append(chip(l, st.art.has(k), () => toggle(st.art, k))));
-        if (row('f-farbe')) C.farben.forEach((k) => row('f-farbe').append(chip(FARB[k][0], st.farbe.has(k), () => toggle(st.farbe, k), FARB[k][1])));
-      };
-      const reset = () => { st.fuer = 'alle'; st.ug = false; st.art.clear(); st.farbe.clear(); render(); };
-      const render = () => {
-        drawFilters();
-        const list = C.p.filter((p) => (st.fuer === 'alle' || p.fuer === st.fuer) && (!st.ug || p.ug) &&
-          (!st.art.size || st.art.has(p.art)) && (!st.farbe.size || st.farbe.has(p.farbe)));
-        const g = row('grid');
-        g.innerHTML = list.length ? list.map((p) => {
-          const f = FARB[p.farbe];
-          const tag = p.ug ? '<span class="tag">bis Gr. 80</span>' : '';
-          const img = p.bild ? `<div class="ph foto"><img src="${esc(p.bild)}" alt="${esc(p.name)}" width="800" height="1200" loading="lazy" decoding="async">${tag}</div>`
-            : `<div class="ph leer">${tag}</div>`;
-          return `<article class="card">${img}<h2>${esc(p.name)}</h2><p><span class="sw" style="background:${esc(f[1])}"></span>${esc(f[0])}</p>${p.preis ? `<p class="price">${esc(p.preis)}</p>` : ''}
-            <button class="fav" type="button" data-id="${esc(p.key)}" aria-pressed="${MC_FAV.has(p.key)}">${HEART}<span>${MC_FAV.has(p.key) ? 'Gemerkt' : 'Merken'}</span></button></article>`;
-        }).join('') : `<p class="empty">Keine ${esc(C.plural)} für diese Auswahl. <button class="reset" type="button" data-reset>Filter zurücksetzen</button></p>`;
-        row('count').textContent = list.length + ' ' + (list.length === 1 ? C.single : C.plural);
-        row('reset').hidden = !(st.fuer !== 'alle' || st.ug || st.art.size || st.farbe.size);
-        g.querySelector('[data-reset]')?.addEventListener('click', reset);
-        g.querySelectorAll('.fav').forEach((b) => b.addEventListener('click', () => {
-          const p = C.p.find((x) => x.key === b.dataset.id), f = FARB[p.farbe];
-          const on = MC_FAV.toggle({ id: p.key, title: p.name, farbe: f[0], hex: f[1], cat: C.plural, page: '/' + C.slug + '/' });
-          b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'Gemerkt' : 'Merken';
-        }));
-      };
-      row('reset').addEventListener('click', reset);
-      const applyHash = () => {
-        const h = decodeURIComponent(location.hash.slice(1));
-        if (h === 'kinder' && C.fuer) st.fuer = 'kinder';
-        else if (h === 'uebergroesse' && C.ug) st.ug = true;
-        else if (C.arten.some((a) => a[0] === h)) { st.art.clear(); st.art.add(h); }
-      };
-      applyHash();
-      addEventListener('hashchange', () => { st.fuer = 'alle'; st.ug = false; st.art.clear(); st.farbe.clear(); applyHash(); render(); });
-      render();
+  <script is:inline define:vars={{ C: cfg }}>
+    {
+      const grid = document.getElementById('grid');
+      if (grid) {
+        // Karten und Chips sind fertig im HTML – beim Filtern wird nur ein-/ausgeblendet (keine neu geladenen Bilder, Fokus bleibt)
+        const cards = [...grid.querySelectorAll('.card')];
+        const chips = [...document.querySelectorAll('.filters .chip')];
+        const none = document.getElementById('none'), count = document.getElementById('count'), resetBtn = document.getElementById('reset');
+        const st = { fuer: 'alle', ug: false, art: new Set(), farbe: new Set() };
+
+        const apply = () => {
+          let n = 0;
+          for (const c of cards) {
+            const d = c.dataset;
+            const ok = (st.fuer === 'alle' || d.fuer === st.fuer) && (!st.ug || d.ug) &&
+              (!st.art.size || st.art.has(d.art)) && (!st.farbe.size || st.farbe.has(d.farbe));
+            c.hidden = !ok; if (ok) n++;
+          }
+          for (const b of chips) {
+            const { g, v } = b.dataset;
+            const on = g === 'fuer' ? st.fuer === v : g === 'ug' ? st.ug : st[g].has(v);
+            b.setAttribute('aria-pressed', String(on));
+          }
+          none.hidden = n > 0;
+          count.textContent = n + ' ' + (n === 1 ? C.single : C.plural);
+          resetBtn.hidden = !(st.fuer !== 'alle' || st.ug || st.art.size || st.farbe.size);
+        };
+        const clear = () => { st.fuer = 'alle'; st.ug = false; st.art.clear(); st.farbe.clear(); };
+
+        for (const b of chips) b.addEventListener('click', () => {
+          const { g, v } = b.dataset;
+          if (g === 'fuer') st.fuer = v;
+          else if (g === 'ug') st.ug = !st.ug;
+          else st[g].has(v) ? st[g].delete(v) : st[g].add(v);
+          apply();
+        });
+        const reset = () => { clear(); apply(); };
+        resetBtn.addEventListener('click', reset);
+        none.querySelector('[data-reset]').addEventListener('click', reset);
+
+        // Merken
+        const favState = (b, on) => { b.setAttribute('aria-pressed', String(on)); b.querySelector('span').textContent = on ? 'Gemerkt' : 'Merken'; };
+        for (const c of cards) {
+          const key = c.dataset.key, b = c.querySelector('.fav');
+          favState(b, MC_FAV.has(key));
+          b.addEventListener('click', () => favState(b, MC_FAV.toggle({ id: key, ...C.p[key], cat: C.plural, page: '/' + C.slug + '/' })));
+        }
+
+        // Direkt-Links wie /anzuege/#kinder, #uebergroesse oder #dreiteiler
+        const has = (g, v) => chips.some((b) => b.dataset.g === g && (v == null || b.dataset.v === v)) || cards.some((c) => c.dataset[g] === v);
+        const applyHash = () => {
+          clear();
+          const h = decodeURIComponent(location.hash.slice(1));
+          if (h === 'kinder' && has('fuer', 'kinder')) st.fuer = 'kinder';
+          else if (h === 'uebergroesse' && has('ug', '1')) st.ug = true;
+          else if (h && has('art', h)) st.art.add(h);
+          apply();
+        };
+        addEventListener('hashchange', applyHash);
+        applyHash();
+      }
     }
   </script>
 </Base>
