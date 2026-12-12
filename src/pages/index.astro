@@ -204,9 +204,9 @@ const hours = { von: o.von, bis: o.bis, sVon: s.sonntag?.von || '13:00', sBis: s
       document.querySelectorAll('[data-status]').forEach((el) => { el.textContent = text; el.classList.add(isOpen ? 'open' : 'closed'); });
     }
     {
-      // Kopfzeile und Schnellleiste erst nach der Animation zeigen
-      const q = document.getElementById('quick'), w = document.getElementById('wrap'), hd = document.getElementById('sitehead');
-      const sync = () => { const past = w.getBoundingClientRect().bottom < innerHeight * .6; q.classList.toggle('show', past); hd.classList.toggle('show', past); };
+      // Kopfzeile erst nach der Animation zeigen (die Schnellleiste auf dem Handy ist immer sichtbar)
+      const w = document.getElementById('wrap'), hd = document.getElementById('sitehead');
+      const sync = () => { hd.classList.toggle('show', w.getBoundingClientRect().bottom < innerHeight * .6); };
       addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
     }
   </script>

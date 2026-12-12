@@ -56,7 +56,8 @@ svg .part{pointer-events:none}
 
 @media (max-width:760px){
   .wrap{height:300vh}
-  .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;gap:8px;padding-top:20px;padding-bottom:44px}
+  /* Schnellleiste (56 px) ist auf dem Handy immer sichtbar – die Bühne endet darüber */
+  .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;gap:8px;padding-top:20px;padding-bottom:44px;height:calc(100vh - 56px);height:calc(100svh - 56px)}
   .copy{gap:12px}
   .copy .k{font-size:13px}
   .copy h1{font-size:34px}
