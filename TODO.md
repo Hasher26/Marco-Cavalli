@@ -16,8 +16,7 @@ Was noch zu tun ist, damit die Seite komplett ist. Erledigtes abhaken (`[x]`).
 
 - [ ] Echte Fotos für Hemden, Accessoires und Schuhe – danach die Beispiel-Produkte (`content/produkte/beispiel-*.yml`) löschen bzw. ersetzen.
 - [ ] Preise und Übergrößen bei den Produkten im Admin pflegen.
-- [ ] **Bewertungen:** 3–5 echte Google-Bewertungen wörtlich eintragen (Admin → Bewertungen: Text, Vorname + Initial, Sterne, Filiale). Ohne Einträge bleibt der Bereich ausgeblendet.
-- [ ] **Google-Links je Filiale:** Admin → Öffnungszeiten & Kontakt → Filialen → „Google-Profil (Link)“ und „Google ‚Bewertung schreiben‘ (Link)“.
+- [x] Bewertungen (5 Stück) und Google-Links beider Filialen eingetragen. Austauschen im Admin unter „Bewertungen“.
 - [ ] Fotos für die Anzug-Arten ohne Produkte (Zweiteiler, Hochzeitsanzüge, Kurdische Anzüge, Sakkos & Westen, Anzughosen) – als Produkte anlegen oder als Kachelfoto bei der Unterkategorie.
 - [ ] Optional: Foto der Ladenfront je Filiale (Admin → Öffnungszeiten & Kontakt → Filialen → Foto).
 - [ ] Optional: Koordinaten je Filiale für Google (Admin → Filialen → Breiten-/Längengrad, aus Google Maps per Rechtsklick).
