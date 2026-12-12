@@ -212,6 +212,7 @@ footer.foot{border-top:1px solid var(--line)}
 .chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #3A352B;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .chip:hover{border-color:#6A5D44}
 .chip[aria-pressed="true"]{border-color:var(--gold);background:#1D1A13;color:var(--gold)}
+.chip:disabled{opacity:.32;cursor:default;border-color:var(--line)}
 .chip.ug{margin-left:12px}
 .sw{width:14px;height:14px;border-radius:50%;border:1px solid #5A5040;flex:none;display:inline-block}
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 16px;font-size:14px;color:var(--muted)}

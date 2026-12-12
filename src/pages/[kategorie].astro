@@ -106,18 +106,24 @@ const chipsFuer = [
         const none = document.getElementById('none'), count = document.getElementById('count'), resetBtn = document.getElementById('reset');
         const st = { fuer: 'alle', ug: false, art: new Set(), farbe: new Set() };
 
+        // Passt Karte d zu allen Filtern – außer der Gruppe „ohne“ (für die Trefferzahl einzelner Chips)
+        const passt = (d, ohne) =>
+          (ohne === 'fuer' || st.fuer === 'alle' || d.fuer === st.fuer) && (ohne === 'ug' || !st.ug || d.ug) &&
+          (ohne === 'art' || !st.art.size || st.art.has(d.art)) && (ohne === 'farbe' || !st.farbe.size || st.farbe.has(d.farbe));
+        const wert = (d, g, v) => (g === 'fuer' ? v === 'alle' || d.fuer === v : g === 'ug' ? !!d.ug : d[g] === v);
+
         const apply = () => {
           let n = 0;
           for (const c of cards) {
-            const d = c.dataset;
-            const ok = (st.fuer === 'alle' || d.fuer === st.fuer) && (!st.ug || d.ug) &&
-              (!st.art.size || st.art.has(d.art)) && (!st.farbe.size || st.farbe.has(d.farbe));
+            const ok = passt(c.dataset);
             c.hidden = !ok; if (ok) n++;
           }
           for (const b of chips) {
             const { g, v } = b.dataset;
             const on = g === 'fuer' ? st.fuer === v : g === 'ug' ? st.ug : st[g].has(v);
             b.setAttribute('aria-pressed', String(on));
+            // Auswahl ohne Treffer ausgrauen (z. B. „Beige“, wenn nur Smokings gewählt sind)
+            b.disabled = !on && !cards.some((c) => passt(c.dataset, g) && wert(c.dataset, g, v));
           }
           none.hidden = n > 0;
           count.textContent = n + ' ' + (n === 1 ? C.single : C.plural);
