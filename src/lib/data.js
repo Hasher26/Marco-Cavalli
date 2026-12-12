@@ -32,6 +32,9 @@ export const produkte = load(import.meta.glob('/content/produkte/*.yml', { query
   .map((p) => ({ ...p, kategorie: ref(p.kategorie), unterkategorie: ref(p.unterkategorie), farbe: ref(p.farbe), fuer: p.fuer || 'herren' }))
   .sort((a, b) => String(a.slug).localeCompare(String(b.slug)));
 
+// Gibt es (sichtbare) Kinder-Produkte? Sonst werden die Kinder-Links ausgeblendet.
+export const hatKinder = produkte.some((p) => p.fuer === 'kinder');
+
 export const produkteVon = (kat) => produkte.filter((p) => p.kategorie === kat);
 export const unterVon = (kat) => unterkategorien.filter((u) => u.kategorie === kat);
 

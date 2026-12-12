@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { settings, kategorien, unterkategorien, produkte, telLink, waLink, routeLink } from '../lib/data.js';
+import { settings, kategorien, unterkategorien, produkte, hatKinder, telLink, waLink, routeLink } from '../lib/data.js';
 import { PIN } from '../components/Icons.js';
 import heroSvgRaw from '../components/hero-svg.html.txt?raw';
 import heroJs from '../components/hero.js.txt?raw';
@@ -70,7 +70,7 @@ const hours = { von: o.von, bis: o.bis, sVon: s.sonntag?.von || '13:00', sBis: s
           <a class="btn fill" href="#filialen"><Fragment set:html={PIN} />Route planen</a>
           <a class="btn ghost" href="#filialen">Anrufen</a>
         </div>
-        <nav aria-label="Kollektion">{kategorien.map((k) => <a href={`/${k.slug}/`}>{k.name}</a>)}<a href="#kinder">Kinder</a></nav>
+        <nav aria-label="Kollektion">{kategorien.map((k) => <a href={`/${k.slug}/`}>{k.name}</a>)}{hatKinder && <a href="#kinder">Kinder</a>}</nav>
       </div>
       <div class="figbox" id="figbox" aria-hidden="true"></div>
 
